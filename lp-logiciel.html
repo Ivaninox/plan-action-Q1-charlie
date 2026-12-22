@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charlie · Logiciel de gestion de parc matériel</title>
+<style>
+  :root{
+    --bg:#0a0b0d; --bg2:#101115; --card:#141519; --line:rgba(255,255,255,.08);
+    --red:#eb3300; --g1:#ff4d1f; --g2:#ff9a4d;
+    --txt:#f3f4f6; --txt2:#a8aeb8; --txt3:#747b86;
+    --rad:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  .g{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
+  a{color:inherit;text-decoration:none}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--g2)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--red);color:#fff}
+  .btn.primary:hover{background:#ff4a19}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:rgba(255,255,255,.22)}
+  .btn.ghost:hover{border-color:rgba(255,255,255,.45)}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--txt2);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:8px 13px;border-radius:999px}
+  .pill b{color:var(--txt);font-weight:600}
+  .badge{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--txt);background:rgba(235,51,0,.1);border:1px solid rgba(235,51,0,.3);padding:8px 15px;border-radius:999px}
+  .badge i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(235,51,0,.2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad)}
+  section{padding:84px 0;position:relative}
+
+  /* NAV */
+  header{position:sticky;top:0;z-index:40;background:rgba(10,11,13,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:3px;font-size:24px;font-weight:800;letter-spacing:-.03em}
+  .logo .dot{width:16px;height:16px;border-radius:50%;background:var(--red);margin-right:4px;position:relative}
+  .logo .dot:after{content:"";position:absolute;right:-7px;top:5px;width:13px;height:6px;border-radius:3px;background:var(--red)}
+  .nav .links{display:flex;gap:26px;font-size:14.5px;color:var(--txt2)}
+  .nav .links a:hover{color:var(--txt)}
+  @media(max-width:820px){.nav .links{display:none}}
+
+  /* HERO */
+  .hero{padding:72px 0 70px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;top:-180px;left:-160px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(235,51,0,.28),transparent 62%);filter:blur(10px);z-index:0}
+  .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:center}
+  .hero h1{font-size:52px;margin:20px 0 18px}
+  .hero .lead{font-size:18px;color:var(--txt2);max-width:520px}
+  .hero .cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+  .hero .micro{margin-top:18px;font-size:13px;color:var(--txt3)}
+  @media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:38px}.hero h1{font-size:38px}}
+
+  /* FORM */
+  .form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+  .form h3{font-size:19px;margin-bottom:4px}
+  .form p.sub{font-size:13.5px;color:var(--txt2);margin-bottom:16px}
+  .form label{display:block;font-size:12px;color:var(--txt3);margin:0 0 5px 2px}
+  .form input,.form select{width:100%;background:#0c0d10;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 13px;font-size:14px;margin-bottom:12px;font-family:inherit}
+  .form input:focus,.form select:focus{outline:none;border-color:rgba(235,51,0,.55)}
+  .form .btn{width:100%;justify-content:center;margin-top:4px}
+  .form .legal{font-size:11px;color:var(--txt3);margin-top:11px;text-align:center}
+
+  /* TRUST */
+  .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0;background:var(--bg2)}
+  .trust .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .trust .t-left{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--txt2)}
+  .stars{color:#ffb23e;letter-spacing:2px}
+  .rate{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:5px 11px;border-radius:999px}
+  .logos{display:flex;gap:26px;flex-wrap:wrap;align-items:center;opacity:.72}
+  .logos span{font-weight:700;font-size:15px;color:#cfd3da;letter-spacing:.02em}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:38px}
+  .stat{padding:26px 24px}
+  .stat .n{font-size:40px;font-weight:800;color:var(--g1);letter-spacing:-.03em}
+  .stat .l{font-size:16px;font-weight:600;margin-top:6px}
+  .stat .s{font-size:13px;color:var(--txt3);margin-top:3px}
+  @media(max-width:820px){.stats-grid{grid-template-columns:1fr 1fr}}
+
+  /* SECTION HEAD */
+  .shead{max-width:680px}
+  .shead h2{font-size:34px;margin:14px 0 12px}
+  .shead p{color:var(--txt2);font-size:16.5px}
+  .center{margin-left:auto;margin-right:auto;text-align:center}
+
+  /* FEATURE ROW */
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:46px}
+  .feature.rev .ftext{order:2}
+  .feature h3{font-size:26px;margin:12px 0 12px}
+  .feature p{color:var(--txt2);font-size:16px}
+  .feature .pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .visual{border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,#121318,#0c0d11);overflow:hidden;position:relative}
+  @media(max-width:900px){.feature{grid-template-columns:1fr;gap:26px}.feature.rev .ftext{order:0}}
+
+  /* MAP visual */
+  .mapwrap{aspect-ratio:4/3;position:relative}
+  .mapwrap svg{width:100%;height:100%;display:block}
+  .tagmap{position:absolute;background:#15171c;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .tagmap b{display:block;font-size:12.5px}
+  .tagmap em{font-style:normal;color:var(--g2);font-size:11px}
+
+  /* 3-up */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+  .fcard{padding:26px 24px}
+  .fcard .ic{width:42px;height:42px;border-radius:11px;background:rgba(235,51,0,.12);border:1px solid rgba(235,51,0,.28);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .fcard h3{font-size:18px;margin-bottom:8px}
+  .fcard p{color:var(--txt2);font-size:14.5px}
+  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+  .step{padding:30px 28px;position:relative;overflow:hidden}
+  .step .st{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g2)}
+  .step h3{font-size:22px;margin:14px 0 10px}
+  .step p{color:var(--txt2);font-size:15px}
+  .step .pills{margin-top:18px;display:flex;gap:9px;flex-wrap:wrap}
+  @media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+  /* USE CASES */
+  .uc{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+  .uccard{padding:24px;transition:.15s}
+  .uccard:hover{border-color:rgba(235,51,0,.4)}
+  .uccard h3{font-size:18px;margin-bottom:7px}
+  .uccard p{color:var(--txt2);font-size:14px}
+  .uccard .go{color:var(--g2);font-size:14px;font-weight:600;margin-top:14px;display:inline-block}
+  @media(max-width:820px){.uc{grid-template-columns:1fr}}
+
+  /* TESTIMONIALS */
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+  .tcard{padding:24px;display:flex;flex-direction:column}
+  .tcard .who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .tcard .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2a2d34,#15171b);display:flex;align-items:center;justify-content:center;font-weight:700;color:#cfd3da;font-size:15px}
+  .tcard .nm{font-weight:600;font-size:14.5px}
+  .tcard .co{font-size:12.5px;color:var(--txt3)}
+  .tcard h4{font-size:15px;margin-bottom:8px}
+  .tcard q{color:var(--txt2);font-size:14px;font-style:normal}
+  @media(max-width:820px){.tgrid{grid-template-columns:1fr}}
+
+  /* CTA BAND */
+  .ctaband{margin:0 24px;border-radius:24px;background:radial-gradient(900px 300px at 20% 0%,rgba(235,51,0,.35),transparent 60%),linear-gradient(180deg,#17120f,#0e0f12);border:1px solid rgba(235,51,0,.2);padding:62px 40px;text-align:center}
+  .ctaband h2{font-size:34px;margin-bottom:14px}
+  .ctaband p{color:var(--txt2);max-width:560px;margin:0 auto 26px;font-size:16px}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--line);padding:40px 0;margin-top:84px;color:var(--txt3);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+
+  .demo-banner{background:#15171b;border-bottom:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--txt3);padding:7px 24px}
+  .demo-banner b{color:var(--g2)}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Maquette de démonstration · Flying For You pour Charlie Solutions · contenus à valider</div>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="dot"></span>Charlie</div>
+    <nav class="links">
+      <a href="#fonctions">Géolocalisation</a>
+      <a href="#chiffres">En chiffres</a>
+      <a href="#secteurs">Cas d'usage</a>
+      <a href="#avis">Avis</a>
+    </nav>
+    <a href="#devis" class="btn primary">Demander une démo</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="badge"><i></i>Logiciel de gestion de parc</span>
+      <h1>Le logiciel qui pilote <span class="g">tout votre parc matériel.</span></h1>
+      <p class="lead">Géolocalisation, inventaire, maintenance et documents réunis dans une seule plateforme, sur ordinateur et sur mobile.</p>
+      <div class="cta">
+        <a href="#devis" class="btn primary">Demander une démo →</a>
+        <a href="#fonctions" class="btn ghost">Voir comment ça marche</a>
+      </div>
+      <p class="micro">Prise en main rapide · accès web et mobile · vos données centralisées</p>
+    </div>
+
+    <form class="form" id="devis" onsubmit="return false">
+      <h3>Demander une démo</h3>
+      <p class="sub">Un expert vous recontacte sous 24 h, sans engagement.</p>
+      <input type="hidden" id="mot_cle" name="mot_cle">
+      <label>Nom et prénom</label>
+      <input placeholder="Jean Dupont">
+      <label>Entreprise</label>
+      <input placeholder="Nom de votre entreprise">
+      <label>E-mail professionnel</label>
+      <input placeholder="jean.dupont@entreprise.fr">
+      <label>Secteur d'activité</label>
+      <select><option>Sélectionnez</option><option>Construction</option><option>Location de matériel</option><option>Recyclage</option><option>Génie civil et TP</option><option>Ferroviaire</option><option>Industrie</option><option>Autre</option></select>
+      <label>Quantité de matériel à suivre</label>
+      <select><option>Sélectionnez</option><option>Moins de 30</option><option>30 à 100</option><option>100 à 250</option><option>250 à 500</option><option>500 à 1 000</option><option>Plus de 1 000</option></select>
+      <button class="btn primary">Demander une démo</button>
+      <p class="legal">Réponse sous 24 h ouvrées. Vos données restent confidentielles.</p>
+    </form>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust">
+  <div class="wrap">
+    <div class="t-left">
+      <span class="rate">★ 4,8 / 5</span>
+      <span>Avis clients authentifiés par <b style="color:#cfd3da">Trustfolio</b></span>
+    </div>
+    <div class="logos"><span>VINCI</span><span>NGE</span><span>SNCF</span><span>Eiffage</span><span>SPIE</span><span>Manitowoc</span></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="chiffres">
+  <div class="wrap">
+    <div class="shead"><span class="kicker">En chiffres</span><h2>Une solution <span class="g">adoptée</span> sur le terrain</h2></div>
+    <div class="stats-grid">
+      <div class="card stat"><div class="n">+49 679</div><div class="l">Capteurs installés</div><div class="s">sur des équipements en activité</div></div>
+      <div class="card stat"><div class="n">+3 974</div><div class="l">Utilisateurs actifs</div><div class="s">au bureau et sur le terrain</div></div>
+      <div class="card stat"><div class="n">+19 M</div><div class="l">Inventaires réalisés</div><div class="s">automatiquement, sans saisie</div></div>
+      <div class="card stat"><div class="n">+8</div><div class="l">Pays</div><div class="s">où Charlie est distribué</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE: GEOLOC -->
+<section id="fonctions" style="padding-top:20px">
+  <div class="wrap">
+    <div class="shead"><span class="kicker">Plateforme</span><h2>Toute la gestion de votre parc, <span class="g">au même endroit</span></h2><p>Les données de vos capteurs remontent dans la plateforme Charlie : une vision claire et actualisée de tout votre matériel, où que vous soyez.</p></div>
+
+    <div class="feature">
+      <div class="ftext">
+        <span class="kicker">01 · Une plateforme</span>
+        <h3>Ordinateur et mobile, synchronisés</h3>
+        <p>Vos équipes au bureau et sur le terrain travaillent sur la même information, mise à jour en continu. Chaque matériel, son historique et ses documents, en un seul endroit.</p>
+        <div class="pills">
+          <span class="pill">Tableau de bord</span>
+          <span class="pill">Application mobile</span>
+          <span class="pill">Documents centralisés</span>
+          <span class="pill">Statistiques</span>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="mapwrap">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#0c0d11"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#mg)"/>
+            <g stroke="#23262c" stroke-width="1">
+              <path d="M0 70 H400 M0 150 H400 M0 230 H400 M90 0 V300 M200 0 V300 M310 0 V300"/>
+            </g>
+            <path d="M-10 150 C80 120 120 180 200 150 S330 120 420 150" stroke="#eb3300" stroke-width="2.5" fill="none" opacity=".55"/>
+            <path d="M200 -10 C180 80 240 150 200 230 S160 300 210 320" stroke="#3a3f47" stroke-width="2" fill="none"/>
+            <g>
+              <circle cx="120" cy="110" r="6" fill="#eb3300"/><circle cx="120" cy="110" r="13" fill="#eb3300" opacity=".18"/>
+              <circle cx="265" cy="185" r="6" fill="#eb3300"/><circle cx="265" cy="185" r="13" fill="#eb3300" opacity=".18"/>
+              <circle cx="315" cy="95" r="6" fill="#ff9a4d"/><circle cx="315" cy="95" r="13" fill="#ff9a4d" opacity=".16"/>
+              <circle cx="75" cy="225" r="6" fill="#eb3300"/><circle cx="75" cy="225" r="13" fill="#eb3300" opacity=".18"/>
+            </g>
+          </svg>
+          <div class="tagmap" style="left:11%;top:22%"><b>Pelle 14 t</b><em>Sur chantier</em></div>
+          <div class="tagmap" style="left:58%;top:55%"><b>Benne 30 m³</b><em>Zone de tri</em></div>
+          <div class="tagmap" style="left:63%;top:16%"><b>Outillage</b><em>Dépôt central</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3-UP FEATURES -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="grid3">
+      <div class="card fcard">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a4d" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg></div>
+        <h3>Inventaire automatique</h3>
+        <p>Vos capteurs remontent seuls la présence du matériel. Une vision fiable et actualisée, sans aucune saisie manuelle.</p>
+      </div>
+      <div class="card fcard">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a4d" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div>
+        <h3>Sécurité et conformité</h3>
+        <p>Maintenances, contrôles et VGP digitalisés. Vos documents réglementaires centralisés et à jour, pour une gestion sans faille.</p>
+      </div>
+      <div class="card fcard">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a4d" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <h3>Alertes en temps réel</h3>
+        <p>Sortie de zone, inactivité, matériel manquant : recevez l'alerte au bon moment et réagissez avant la perte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section>
+  <div class="wrap">
+    <div class="shead"><span class="kicker">Comment ça marche</span><h2>Deux étapes, <span class="g">et c'est en place</span></h2></div>
+    <div class="steps">
+      <div class="card step">
+        <span class="st">Étape 1</span>
+        <h3>Équipez vos matériels</h3>
+        <p>Posez un capteur sur chaque équipement pour le rendre communicant. Pose rapide, sans câblage.</p>
+        <div class="pills"><span class="pill"><b>Durée de vie jusqu'à 20 ans</b></span><span class="pill">BLE · GNSS · LTE-M</span></div>
+      </div>
+      <div class="card step">
+        <span class="st">Étape 2</span>
+        <h3>Pilotez votre parc</h3>
+        <p>Toutes les données remontent dans la plateforme Charlie, sur ordinateur et sur mobile.</p>
+        <div class="pills"><span class="pill">Carte temps réel</span><span class="pill">Inventaire</span><span class="pill">Alertes</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="secteurs">
+  <div class="wrap">
+    <div class="shead"><span class="kicker">Cas d'usage</span><h2>Pensé pour <span class="g">votre terrain</span></h2><p>Chaque métier a ses contraintes. Charlie s'adapte à votre parc, quel que soit le secteur.</p></div>
+    <div class="uc">
+      <div class="card uccard"><h3>Construction</h3><p>Petit matériel, engins et outillage suivis de chantier en chantier.</p><span class="go">Découvrir →</span></div>
+      <div class="card uccard"><h3>Recyclage</h3><p>Bennes et conteneurs localisés en permanence.</p><span class="go">Découvrir →</span></div>
+      <div class="card uccard"><h3>Grue à tour</h3><p>Accessoires de levage et équipements de grue tracés.</p><span class="go">Découvrir →</span></div>
+      <div class="card uccard"><h3>Ferroviaire</h3><p>Matériel de voie et de sécurité localisé sur l'ensemble du réseau.</p><span class="go">Découvrir →</span></div>
+      <div class="card uccard"><h3>Logistique</h3><p>Contenants et supports de manutention retrouvés en un clic.</p><span class="go">Découvrir →</span></div>
+      <div class="card uccard"><h3>Énergie et maintenance</h3><p>Contrôles et maintenances tracés, matériel suivi entre sites.</p><span class="go">Découvrir →</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="avis">
+  <div class="wrap">
+    <div class="shead"><span class="kicker">Témoignages</span><h2>L'expérience Charlie, <span class="g">avec leurs mots</span></h2></div>
+    <div class="tgrid">
+      <div class="card tcard">
+        <div class="who"><div class="av">AD</div><div><div class="nm">Alain Durand</div><div class="co">VINCI Construction Grands Projets</div></div></div>
+        <div class="stars" style="margin-bottom:8px">★★★★★</div>
+        <h4>Une solution adoptée par l'ensemble de nos équipes</h4>
+        <q>Tous les collaborateurs de nos sites équipés s'appuient sur Charlie au quotidien. Une vraie fluidité dans le suivi du matériel.</q>
+      </div>
+      <div class="card tcard">
+        <div class="who"><div class="av">LS</div><div><div class="nm">Leslie Steen</div><div class="co">Infrabel</div></div></div>
+        <div class="stars" style="margin-bottom:8px">★★★★★</div>
+        <h4>Matériel localisé, utilisateurs satisfaits</h4>
+        <q>Infrabel avait besoin de localiser son matériel de sécurité. Charlie Solutions a fait preuve d'une grande réactivité, mission réussie.</q>
+      </div>
+      <div class="card tcard">
+        <div class="who"><div class="av">FL</div><div><div class="nm">Fabien Lardeux</div><div class="co">Helvetia Environnement</div></div></div>
+        <div class="stars" style="margin-bottom:8px">★★★★★</div>
+        <h4>Une solution fiable de tracking de nos bennes</h4>
+        <q>Nous cherchions une solution robuste pour nos bennes et compacteurs. Charlie nous donne une vue en quasi temps réel du matériel.</q>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section style="padding-top:0">
+  <div class="ctaband">
+    <h2>Reprenez le contrôle sur vos équipements.</h2>
+    <p>Demandez une démo : un expert Charlie vous montre comment suivre tout votre parc en temps réel, sur votre propre terrain.</p>
+    <a href="#devis" class="btn primary">Demander une démo →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="font-size:20px"><span class="dot"></span>Charlie</div>
+    <div>Géolocalisation et gestion de parc matériel · Charlie Solutions</div>
+  </div>
+</footer>
+
+<script>
+  // message match : le mot-clé de l'annonce arrive en paramètre d'URL et se range dans le champ caché
+  (function(){
+    try{
+      var k=new URLSearchParams(location.search).get('keyword');
+      if(k){var f=document.getElementById('mot_cle');if(f)f.value=k;}
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>
